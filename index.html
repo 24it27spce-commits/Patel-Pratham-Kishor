@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BlogPulse AI — Intelligent Writing Assistant</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, "Segoe UI", system-ui, sans-serif; font-size: 14px; line-height: 1.6; background: #f0f2f5; color: #1f2328; }
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 3px; }
+.app-shell { display: flex; min-height: 100vh; }
+.sidebar { width: 220px; min-width: 220px; background: #1a1d23; color: #c9d1d9; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+.sidebar-logo { padding: 20px 18px 16px; border-bottom: 1px solid #2d3139; display: flex; align-items: center; gap: 10px; }
+.logo-icon { width: 32px; height: 32px; background: #3b82d4; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; color: #fff; }
+.logo-text { font-size: 15px; font-weight: 700; color: #fff; }
+.logo-sub { font-size: 10px; color: #7c8794; letter-spacing: .5px; text-transform: uppercase; }
+.nav-section { padding: 14px 0 4px; }
+.nav-label { font-size: 10px; color: #57606a; text-transform: uppercase; letter-spacing: .8px; padding: 0 18px 6px; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 18px; cursor: pointer; border-left: 3px solid transparent; font-size: 13.5px; color: #8b949e; transition: background .15s, color .15s; }
+.nav-item:hover { background: #22262e; color: #c9d1d9; }
+.nav-item.active { background: #1c2a3a; color: #58a6ff; border-left-color: #3b82d4; }
+.nav-icon { font-size: 15px; width: 18px; text-align: center; }
+.sidebar-footer { margin-top: auto; padding: 14px 18px; border-top: 1px solid #2d3139; font-size: 11.5px; color: #57606a; }
+.status-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #3fb950; margin-right: 6px; }
+.main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+.topbar { background: #fff; border-bottom: 1px solid #e5e7eb; padding: 12px 28px; display: flex; align-items: center; justify-content: space-between; gap: 14px; position: sticky; top: 0; z-index: 10; }
+.page-title { font-size: 16px; font-weight: 700; }
+.page-sub { font-size: 12px; color: #57606a; }
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+.btn { padding: 7px 16px; border-radius: 6px; border: none; cursor: pointer; font-size: 13px; font-weight: 600; }
+.btn-primary { background: #3b82d4; color: #fff; }
+.btn-ghost { background: transparent; border: 1px solid #e5e7eb; color: #1f2328; }
+.btn-sm { padding: 5px 12px; font-size: 12px; }
+.badge { display: inline-flex; align-items: center; justify-content: center; padding: 2px 9px; border-radius: 99px; font-size: 11px; font-weight: 600; }
+.badge-blue { background: #dbeafe; color: #1d4ed8; }
+.badge-green { background: #dcfce7; color: #15803d; }
+.badge-amber { background: #fef9c3; color: #92400e; }
+.badge-purple { background: #ede9fe; color: #6d28d9; }
+.badge-red { background: #fee2e2; color: #b91c1c; }
+.content { flex: 1; overflow-y: auto; padding: 24px 28px 40px; }
+.section { display: none; }
+.section.active { display: block; }
+.alert-banner { background: #1c2a3a; border: 1px solid #1d4ed8; border-radius: 8px; padding: 10px 14px; margin-bottom: 16px; display: flex; gap: 10px; align-items: center; font-size: 12.5px; color: #93c5fd; }
+.stat-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-bottom: 22px; }
+.stat-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px 18px; }
+.stat-label { font-size: 11.5px; color: #57606a; text-transform: uppercase; letter-spacing: .5px; }
+.stat-value { font-size: 26px; font-weight: 700; margin: 4px 0 2px; }
+.stat-delta { font-size: 12px; }
+.stat-delta.up { color: #15803d; }
+.stat-delta.down { color: #b91c1c; }
+.card { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 18px 20px; margin-bottom: 16px; }
+.card-title { font-size: 14px; font-weight: 700; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.gauge-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; margin-bottom: 16px; }
+.gauge-card { border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px; background: #fff; text-align: center; }
+.gauge-title { font-size: 12px; color: #57606a; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 10px; }
+.gauge-value { font-size: 28px; font-weight: 700; }
+.gauge-sub { font-size: 11.5px; color: #57606a; margin-top: 4px; }
+.gauge-bar-wrap { height: 8px; background: #e5e7eb; border-radius: 99px; margin: 8px 0 4px; }
+.gauge-bar { height: 8px; border-radius: 99px; }
+.sentiment-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+.sent-breakdown { display: flex; flex-direction: column; gap: 8px; padding-top: 4px; }
+.sent-row-item { display: flex; align-items: center; gap: 10px; }
+.sent-label { font-size: 12.5px; min-width: 70px; }
+.sent-track { flex: 1; height: 10px; background: #f0f2f5; border-radius: 99px; }
+.sent-fill { height: 10px; border-radius: 99px; }
+.sent-pct { font-size: 12px; font-weight: 600; min-width: 36px; text-align: right; color: #57606a; }
+.sentiment-pill { font-size: 10.5px; font-weight: 600; padding: 1px 7px; border-radius: 99px; }
+.sent-pos { background: #dcfce7; color: #15803d; }
+.sent-neg { background: #fee2e2; color: #b91c1c; }
+.sent-neu { background: #f0f2f5; color: #57606a; }
+.bar-chart { display: flex; align-items: flex-end; gap: 6px; height: 100px; }
+.bar-col { display: flex; flex-direction: column; align-items: center; flex: 1; }
+.bar { width: 100%; border-radius: 4px 4px 0 0; background: #3b82d4; min-height: 4px; }
+.bar-day { font-size: 10px; color: #8b949e; margin-top: 4px; }
+.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.data-table th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: #57606a; padding: 6px 10px; border-bottom: 1px solid #e5e7eb; }
+.data-table td { padding: 9px 10px; border-bottom: 1px solid #f0f2f5; color: #1f2328; }
+.data-table tr:last-child td { border-bottom: none; }
+.forecast-score { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 20px; border-radius: 4px; font-size: 11.5px; font-weight: 700; }
+.score-high { background: #dcfce7; color: #15803d; }
+.score-med { background: #fef9c3; color: #92400e; }
+.score-low { background: #fee2e2; color: #b91c1c; }
+.source-filter { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+.filter-chip { padding: 4px 12px; border-radius: 99px; font-size: 12px; font-weight: 600; cursor: pointer; border: 1.5px solid #e5e7eb; color: #57606a; background: #fff; }
+.filter-chip.active { border-color: #3b82d4; color: #3b82d4; background: #dbeafe; }
+.feed-item { border: 1px solid #e5e7eb; border-radius: 8px; padding: 13px 15px; margin-bottom: 10px; background: #fafafa; display: flex; gap: 12px; }
+.feed-source-badge { min-width: 60px; height: 22px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 700; text-transform: uppercase; }
+.src-news { background: #dbeafe; color: #1d4ed8; }
+.src-research { background: #ede9fe; color: #6d28d9; }
+.src-social { background: #dcfce7; color: #15803d; }
+.src-comment { background: #fef9c3; color: #92400e; }
+.feed-body { flex: 1; }
+.feed-headline { font-size: 13.5px; font-weight: 600; margin-bottom: 3px; }
+.feed-summary { font-size: 12.5px; color: #57606a; line-height: 1.5; }
+.feed-meta { font-size: 11px; color: #8b949e; margin-top: 5px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.ai-output { background: #f7f8fa; border: 1px solid #e5e7eb; border-radius: 8px; padding: 14px 16px; margin-top: 14px; }
+.ai-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: #3b82d4; margin-bottom: 8px; }
+.ai-suggestion { font-size: 13px; color: #1f2328; line-height: 1.65; }
+.structure-step { display: flex; gap: 10px; align-items: flex-start; border-bottom: 1px solid #e5e7eb; padding: 8px 0; }
+.structure-step:last-child { border-bottom: none; }
+.step-num { min-width: 22px; height: 22px; border-radius: 50%; background: #3b82d4; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; margin-top: 1px; }
+.step-text { font-size: 13px; }
+.step-sub { font-size: 11.5px; color: #57606a; }
+.visual-suggestions { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-top: 6px; }
+.visual-card { border: 1px solid #e5e7eb; border-radius: 8px; padding: 10px 12px; background: #fff; text-align: center; }
+.visual-icon { font-size: 22px; margin-bottom: 4px; }
+.visual-label { font-size: 11.5px; color: #57606a; }
+.input-tabs { display: flex; border-bottom: 1px solid #e5e7eb; margin-bottom: 16px; }
+.input-tab { padding: 8px 18px; font-size: 13px; font-weight: 600; cursor: pointer; color: #57606a; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.input-tab.active { color: #3b82d4; border-bottom-color: #3b82d4; }
+.input-panel { display: none; }
+.input-panel.active { display: block; }
+textarea.input-field { width: 100%; border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px 14px; font-size: 13.5px; font-family: inherit; resize: vertical; color: #1f2328; background: #fafafa; outline: none; }
+textarea.input-field:focus { border-color: #3b82d4; background: #fff; }
+.upload-zone { border: 2px dashed #d1d5db; border-radius: 8px; padding: 32px 20px; text-align: center; background: #fafafa; color: #8b949e; font-size: 13px; }
+.voice-recorder { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 28px 0; text-align: center; }
+.record-btn { width: 64px; height: 64px; border-radius: 50%; background: #fee2e2; border: 3px solid #fca5a5; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 24px; user-select: none; }
+.trend-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 16px; }
+.trend-card { border: 1px solid #e5e7eb; border-radius: 8px; padding: 14px 16px; background: #fff; }
+.trend-topic { font-size: 13.5px; font-weight: 700; margin-bottom: 4px; }
+.trend-velocity { font-size: 12px; color: #15803d; font-weight: 600; }
+.trend-angle { font-size: 12px; color: #57606a; margin-top: 4px; }
+.sparkline { margin-top: 10px; }
+.topic-card { border: 1px solid #e5e7eb; border-radius: 8px; padding: 13px 15px; margin-bottom: 10px; background: #fff; display: flex; align-items: flex-start; gap: 12px; }
+.topic-rank { min-width: 28px; height: 28px; border-radius: 6px; background: #1a1d23; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+.topic-title { font-size: 13.5px; font-weight: 600; }
+.topic-why { font-size: 12px; color: #57606a; margin-top: 2px; }
+.topic-tags { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 6px; }
+.tag { font-size: 11px; padding: 2px 8px; border-radius: 99px; background: #f0f2f5; color: #57606a; border: 1px solid #e5e7eb; }
+.score-bar-wrap { margin-top: 6px; }
+.score-bar-label { font-size: 11px; color: #57606a; display: flex; justify-content: space-between; }
+.score-bar-track { height: 5px; background: #e5e7eb; border-radius: 99px; margin-top: 3px; }
+.score-bar-fill { height: 5px; border-radius: 99px; background: #3b82d4; }
+.hashtag-cloud { display: flex; flex-wrap: wrap; gap: 7px; padding-top: 4px; }
+.hashtag { font-size: 12px; padding: 4px 10px; border-radius: 99px; background: #ede9fe; color: #6d28d9; font-weight: 600; cursor: pointer; transition: outline .1s; }
+.hashtag:hover { background: #ddd6fe; }
+.sources-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 12.5px; }
+.source-item { padding: 8px 10px; border: 1px solid #e5e7eb; border-radius: 6px; }
+.ai-chat-strip { background: #1a1d23; border-top: 1px solid #2d3139; padding: 12px 28px; display: flex; gap: 10px; align-items: center; }
+.chat-input { flex: 1; background: #22262e; border: 1px solid #2d3139; border-radius: 8px; padding: 9px 14px; font-size: 13px; color: #c9d1d9; font-family: inherit; outline: none; }
+.chat-input::placeholder { color: #57606a; }
+.chat-input:focus { border-color: #3b82d4; }
+.ai-avatar { width: 30px; height: 30px; border-radius: 50%; background: #3b82d4; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex-shrink: 0; }
+.chat-messages { max-height: 160px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 8px 28px 10px; background: #1a1d23; }
+.chat-msg { font-size: 12.5px; border-radius: 8px; padding: 8px 12px; max-width: 80%; }
+.chat-msg.user { background: #3b82d4; color: #fff; align-self: flex-end; }
+.chat-msg.ai { background: #22262e; color: #c9d1d9; align-self: flex-start; }
+.page-footer { text-align: center; font-size: 11px; color: #8b949e; border-top: 1px solid #e5e7eb; padding: 12px 0 6px; margin-top: 24px; }
+@media (max-width: 900px) {
+  .stat-row { grid-template-columns: repeat(2,1fr); }
+  .two-col, .trend-grid, .gauge-row, .sentiment-row { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+  .visual-suggestions { grid-template-columns: repeat(2,1fr); }
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+// ── DATA ────────────────────────────────────────────────────────────────────
+const stats = [
+  { label:"Topics Curated",  value:"142",  delta:"↑ 23 since yesterday",   dir:"up" },
+  { label:"Avg. Sentiment",  value:"74%",  delta:"↑ 6% positive shift",    dir:"up",  color:"#15803d" },
+  { label:"Predicted Reach", value:"2.4M", delta:"↑ 18% vs last week",     dir:"up" },
+  { label:"Sources Active",  value:"47",   delta:"↓ 3 temporarily offline", dir:"down" },
+];
+const gauges = [
+  { title:"Audience Interest Score", value:87, color:"#3b82d4", sub:"Above avg · Strong week" },
+  { title:"Content Freshness",       value:94, color:"#15803d", sub:"All feeds updated <4h" },
+  { title:"Trend Momentum",          value:71, color:"#7c5cd8", sub:"3 topics accelerating" },
+];
+const sentimentBreakdown = [
+  { label:"Positive", pct:68, color:"#3fb950" },
+  { label:"Neutral",  pct:22, color:"#d1d5db" },
+  { label:"Negative", pct:10, color:"#f85149" },
+];
+const sentimentBySource = [
+  { label:"News",     pct:54, color:"#3b82d4" },
+  { label:"Research", pct:82, color:"#7c5cd8" },
+  { label:"Social",   pct:61, color:"#3fb950" },
+  { label:"Comments", pct:45, color:"#d29922" },
+];
+const engagementBars = [
+  { day:"Mon", height:42, color:"#3b82d4", opacity:1 },
+  { day:"Tue", height:58, color:"#3b82d4", opacity:1 },
+  { day:"Wed", height:75, color:"#3b82d4", opacity:1 },
+  { day:"Thu", height:50, color:"#7c5cd8", opacity:1 },
+  { day:"Fri", height:90, color:"#3fb950", opacity:1 },
+  { day:"Sat", height:70, color:"#3b82d4", opacity:.4 },
+  { day:"Sun", height:55, color:"#3b82d4", opacity:.4 },
+];
+const publishSchedule = [
+  { topic:"AI Healthcare",   day:"Friday",    time:"10:00–11:30 AM", platform:"LinkedIn, Medium", lift:"+34%", cls:"badge-green" },
+  { topic:"AI Regulation",   day:"Wednesday", time:"8:00–9:00 AM",   platform:"Twitter/X",        lift:"+22%", cls:"badge-blue" },
+  { topic:"Remote Work",     day:"Monday",    time:"9:00 AM",        platform:"Medium",           lift:"+18%", cls:"badge-blue" },
+  { topic:"Gen AI Creators", day:"Thursday",  time:"6:00 PM",        platform:"Newsletter",       lift:"+15%", cls:"badge-amber" },
+];
+const feedItems = [
+  { type:"news",     label:"News",     headline:"AI Regulation Bill Passes Senate — What It Means for Tech",                         summary:"The U.S. Senate passed a landmark AI governance framework requiring transparency disclosures from major model providers, effective Q3 2025.",                                                          meta:"Reuters · 38 min ago",        sentiment:"Neutral",      sentCls:"sent-neu", badge:"High Relevance",  badgeCls:"badge-blue"   },
+  { type:"research", label:"Research", headline:"Large Language Models Surpass Human Accuracy in Medical Diagnosis Tasks",           summary:"New Stanford study shows GPT-class models exceed radiologist accuracy by 12% on diagnostic imaging tasks when used as decision-support tools.",                                               meta:"arXiv · 2h ago",              sentiment:"Positive",     sentCls:"sent-pos", badge:"Trending",        badgeCls:"badge-purple" },
+  { type:"social",   label:"Social",   headline:"#AIHealthcare hits 1.2M posts in 24h — writers weighing in on ethics",             summary:"Twitter/X and LinkedIn discourse around AI medical tools is surging, with debates split between innovation enthusiasm and patient data privacy concerns.",                                meta:"Social Monitor · live",        sentiment:"Positive 61%", sentCls:"sent-pos", badge:"Viral",           badgeCls:"badge-green"  },
+  { type:"comment",  label:"Comments", headline:"Reader feedback: \"More actionable AI guides, less hype\"",                        summary:"Across 3 high-traffic tech blogs, readers are requesting practical how-to content rather than opinion pieces — 78% upvoted comments on this theme.",                                     meta:"Comment Aggregator · 1h ago", sentiment:"Neutral",      sentCls:"sent-neu", badge:"Audience Signal", badgeCls:"badge-amber"  },
+  { type:"news",     label:"News",     headline:"Remote Work Policy Reversals Spark Fresh Workplace Debate in 2025",                 summary:"Several Fortune 500 companies announced mandatory return-to-office policies, reigniting work-life balance discourse and productivity debates online.",                                     meta:"Bloomberg · 4h ago",          sentiment:"Negative",     sentCls:"sent-neg", badge:"Moderate",        badgeCls:"badge-amber"  },
+];
+const connectedSources = [
+  { name:"Reuters",       status:"green" }, { name:"arXiv",         status:"green" },
+  { name:"Twitter/X API", status:"green" }, { name:"LinkedIn Feed", status:"green" },
+  { name:"Google News",   status:"green" }, { name:"Medium RSS",    status:"green" },
+  { name:"HN Comments",   status:"amber" }, { name:"Reddit API",    status:"green" },
+];
+const trendingTopics = [
+  { topic:"AI in Healthcare",          badge:"🔥 Surging",  badgeCls:"badge-green",  velocity:"↑ +340% velocity · Confidence 96%", angle:"Patient outcome case studies with real data",     points:"0,30 20,26 40,22 60,15 80,8 100,4 120,2",    stroke:"#3fb950" },
+  { topic:"AI Regulation 2025",        badge:"Rising",      badgeCls:"badge-blue",   velocity:"↑ +187% velocity · Confidence 88%", angle:"Plain-English explainer for non-lawyers",           points:"0,32 20,28 40,26 60,20 80,14 100,10 120,6",  stroke:"#3b82d4" },
+  { topic:"Remote Work Reversal",      badge:"Stable High", badgeCls:"badge-amber",  velocity:"↑ +94% velocity · Confidence 79%",  angle:"Data-backed rebuttal to RTO mandates",              points:"0,20 20,18 40,22 60,16 80,14 100,18 120,13", stroke:"#d29922" },
+  { topic:"Generative AI for Creators",badge:"Emerging",   badgeCls:"badge-purple", velocity:"↑ +122% velocity · Confidence 83%", angle:"Practical workflow tools for writers",              points:"0,34 20,32 40,28 60,24 80,18 100,12 120,8",  stroke:"#7c5cd8" },
+  { topic:"Climate Tech Investments",  badge:"Rising",      badgeCls:"badge-blue",   velocity:"↑ +76% velocity · Confidence 74%",  angle:"VC funding shifts post-IRA review",                 points:"0,30 20,27 40,25 60,21 80,17 100,14 120,10", stroke:"#3b82d4" },
+  { topic:"Mental Health at Work",     badge:"Steady",      badgeCls:"badge-amber",  velocity:"→ +41% velocity · Confidence 69%",  angle:"Manager toolkits with research backing",            points:"0,20 20,22 40,19 60,21 80,18 100,20 120,17", stroke:"#d29922" },
+];
+const forecastRows = [
+  { topic:"AI in Healthcare", reach:"840K–1.1M", shares:"~4,200", score:96, cls:"score-high" },
+  { topic:"AI Regulation",    reach:"520K–700K", shares:"~2,800", score:88, cls:"score-high" },
+  { topic:"Remote Work",      reach:"310K–450K", shares:"~1,600", score:74, cls:"score-med"  },
+  { topic:"Gen AI Creators",  reach:"280K–390K", shares:"~1,100", score:71, cls:"score-med"  },
+  { topic:"Climate Tech",     reach:"190K–250K", shares:"~680",   score:58, cls:"score-low"  },
+];
+const topicSuggestions = [
+  { rank:1, title:"When Algorithms Outdiagnose Doctors",                   why:"Fuses Stanford research + Twitter viral moment + reader demand for practical AI content",  tags:["#AIHealth","#MedTech","How-To","Data-driven"], score:96, barColor:"#3b82d4" },
+  { rank:2, title:"The AI Regulation Cheat Sheet Every Tech Writer Needs", why:"Senate bill + writer community confusion = high-value explainer opportunity",             tags:["#TechPolicy","Explainer","News-driven"],       score:88, barColor:"#7c5cd8" },
+  { rank:3, title:"7 AI Tools That Actually Save Bloggers Time in 2025",   why:"GenAI creator surge + audience demand for actionable content = perfect listicle window", tags:["#BloggingTools","Listicle","Evergreen"],       score:82, barColor:"#3fb950" },
+  { rank:4, title:"The Real Reason Bosses Want You Back in the Office",    why:"Counter-narrative angle on RTO trend drives high engagement through controversy",         tags:["#FutureOfWork","Opinion","Data-backed"],       score:77, barColor:"#d29922" },
+  { rank:5, title:"Green Money: Where Climate VC Is Flowing in 2025",      why:"Emerging trend + niche reader base = lower competition but strong engagement",            tags:["#ClimateFinance","Analysis","Niche"],          score:64, barColor:"#57606a" },
+];
+const hashtagTiers = [
+  { label:"🔥 High-Velocity (Trending Now)", labelColor:"#3b82d4", tags:["#AIHealthcare","#FutureOfMedicine","#AIRegulation","#TechPolicy2025","#MachineLearning"], bg:"#ede9fe", fg:"#6d28d9" },
+  { label:"📈 Growing (Catch the Wave)",     labelColor:"#15803d", tags:["#GenAITools","#BloggingWithAI","#ContentCreators2025","#ClimateVC","#WorkplaceWellbeing"],  bg:"#dcfce7", fg:"#15803d" },
+  { label:"🌲 Evergreen (Consistent Reach)", labelColor:"#57606a", tags:["#Blogging","#ContentMarketing","#ArtificialIntelligence","#TechTrends","#DigitalMarketing","#FutureOfWork"], bg:"#f0f2f5", fg:"#57606a" },
+];
+const hashtagMetrics = [
+  { tag:"#AIHealthcare",   weekly:"1.2M", reach:"High",     comp:"Crowded",    compCls:"badge-red"    },
+  { tag:"#GenAITools",     weekly:"340K", reach:"Med-High", comp:"Sweet Spot", compCls:"badge-green"  },
+  { tag:"#TechPolicy2025", weekly:"180K", reach:"Medium",   comp:"Low-Mid",    compCls:"badge-green"  },
+  { tag:"#BloggingWithAI", weekly:"92K",  reach:"Medium",   comp:"Emerging",   compCls:"badge-blue"   },
+  { tag:"#ClimateVC",      weekly:"47K",  reach:"Med-Low",  comp:"Niche",      compCls:"badge-purple" },
+];
+const aiResponses = [
+  "Based on today's signals, I'd recommend writing about **AI in Healthcare** on Friday at 10 AM for maximum LinkedIn reach — confidence 96%.",
+  "The top 3 sources driving trends today are arXiv (research), Reuters (news), and Twitter/X (social buzz). AI Healthcare dominates all three.",
+  "For Friday's post, pair #AIHealthcare with #GenAITools and #ArtificialIntelligence for the best reach-to-competition ratio.",
+  "Your audience sentiment is 68% positive this week. Authoritative, evidence-based tone will resonate best right now.",
+  "Try the angle: 'When Algorithms Outdiagnose Doctors' — it fuses the Stanford study with current social discourse for maximum shareability.",
+];
+
+// ── RENDERERS ────────────────────────────────────────────────────────────────
+function renderSidebar() {
+  const nav = [
+    { label:"Workspace", items:[
+      { id:"dashboard", icon:"📊", text:"Live Dashboard" },
+      { id:"sources",   icon:"🌐", text:"Source Fusion" },
+      { id:"curation",  icon:"✍️",  text:"Content Curation" },
+      { id:"predict",   icon:"🔮", text:"Trend Predictor" },
+    ]},
+    { label:"Tools", items:[
+      { id:"topics",   icon:"💡", text:"Topic Suggestions" },
+      { id:"hashtags", icon:"#",  text:"Hashtag Engine" },
+    ]},
+  ];
+  return `<aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">B</div>
+      <div><div class="logo-text">BlogPulse AI</div><div class="logo-sub">Writing Assistant</div></div>
+    </div>
+    ${nav.map(s=>`<div class="nav-section"><div class="nav-label">${s.label}</div>
+      ${s.items.map(i=>`<div class="nav-item${i.id==='dashboard'?' active':''}" data-section="${i.id}"><span class="nav-icon">${i.icon}</span>${i.text}</div>`).join('')}
+    </div>`).join('')}
+    <div class="sidebar-footer"><span class="status-dot"></span>AI Agent Active &nbsp;·&nbsp; v2.4.1</div>
+  </aside>`;
+}
+
+function renderDashboard() {
+  const statCards = stats.map(s=>`<div class="stat-card">
+    <div class="stat-label">${s.label}</div>
+    <div class="stat-value"${s.color?` style="color:${s.color}"`:''}>  ${s.value}</div>
+    <div class="stat-delta ${s.dir}">${s.delta}</div>
+  </div>`).join('');
+
+  const gaugeCards = gauges.map(g=>`<div class="gauge-card">
+    <div class="gauge-title">${g.title}</div>
+    <div class="gauge-value" style="color:${g.color}">${g.value}</div>
+    <div class="gauge-bar-wrap"><div class="gauge-bar" style="width:${g.value}%;background:${g.color}"></div></div>
+    <div class="gauge-sub">${g.sub}</div>
+  </div>`).join('');
+
+  const sentRows = sentimentBreakdown.map(s=>`<div class="sent-row-item">
+    <span class="sent-label">${s.label}</span>
+    <div class="sent-track"><div class="sent-fill" style="width:${s.pct}%;background:${s.color}"></div></div>
+    <span class="sent-pct">${s.pct}%</span>
+  </div>`).join('');
+
+  const srcRows = sentimentBySource.map(s=>`<div class="sent-row-item">
+    <span class="sent-label" style="font-size:11.5px">${s.label}</span>
+    <div class="sent-track"><div class="sent-fill" style="width:${s.pct}%;background:${s.color}"></div></div>
+    <span class="sent-pct">${s.pct}%</span>
+  </div>`).join('');
+
+  const bars = engagementBars.map(b=>`<div class="bar-col">
+    <div class="bar" style="height:${b.height}px;background:${b.color};opacity:${b.opacity}"></div>
+    <div class="bar-day">${b.day}</div>
+  </div>`).join('');
+
+  const schedRows = publishSchedule.map(r=>`<tr>
+    <td><strong>${r.topic}</strong></td><td>${r.day}</td><td>${r.time}</td><td>${r.platform}</td>
+    <td><span class="badge ${r.cls}">${r.lift}</span></td>
+  </tr>`).join('');
+
+  return `<div id="section-dashboard" class="section active">
+    <div class="alert-banner"><span>⚡</span><strong>Trending now:</strong>&nbsp;"AI in Healthcare 2025" is spiking +340% engagement in the last 2 hours — high opportunity window detected.</div>
+    <div class="stat-row">${statCards}</div>
+    <div class="gauge-row">${gaugeCards}</div>
+    <div class="sentiment-row">
+      <div class="card" style="margin-bottom:0">
+        <div class="card-title"><span>💬</span>Sentiment Analysis — Top Topics</div>
+        <div class="sent-breakdown">${sentRows}</div>
+        <div style="margin-top:16px">
+          <div class="card-title" style="font-size:13px;margin-bottom:8px"><span>📰</span>By Source Type</div>
+          <div class="sent-breakdown">${srcRows}</div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:0">
+        <div class="card-title"><span>📈</span>Engagement Forecast — This Week</div>
+        <div class="bar-chart">${bars}</div>
+        <div style="font-size:11px;color:#8b949e;margin-top:6px">Green = predicted peak · Purple = today · Faded = forecast</div>
+        <div style="margin-top:12px">
+          <div class="card-title" style="font-size:13px;margin-bottom:8px">⏰ Optimal Publish Windows</div>
+          <table class="data-table"><thead><tr><th>Topic</th><th>Day</th><th>Time</th><th>Platform</th><th>Est. CTR</th></tr></thead><tbody>${schedRows}</tbody></table>
+        </div>
+      </div>
+    </div>
+    <div class="page-footer">Made with IBM Bob</div>
+  </div>`;
+}
+
+function renderSources() {
+  const feed = feedItems.map(f=>`<div class="feed-item" data-type="${f.type}">
+    <div><span class="feed-source-badge src-${f.type}">${f.label}</span></div>
+    <div class="feed-body">
+      <div class="feed-headline">${f.headline}</div>
+      <div class="feed-summary">${f.summary}</div>
+      <div class="feed-meta"><span>${f.meta}</span><span class="sentiment-pill ${f.sentCls}">${f.sentiment}</span><span class="badge ${f.badgeCls}">${f.badge}</span></div>
+    </div>
+  </div>`).join('');
+
+  const srcs = connectedSources.map(s=>`<div class="source-item"><span class="status-dot" style="background:${s.status==='amber'?'#d29922':'#3fb950'}"></span>${s.name}</div>`).join('');
+  const div = sentimentBySource.map(s=>`<div class="sent-row-item">
+    <span class="sent-label" style="font-size:11.5px">${s.label}</span>
+    <div class="sent-track"><div class="sent-fill" style="width:${s.pct}%;background:${s.color}"></div></div>
+    <span class="sent-pct">${s.pct}%</span>
+  </div>`).join('');
+
+  return `<div id="section-sources" class="section">
+    <div class="two-col" style="align-items:start">
+      <div><div class="card">
+        <div class="card-title"><span>🌐</span>Live Source Feed</div>
+        <div class="source-filter">
+          <div class="filter-chip active" data-filter="all">All</div>
+          <div class="filter-chip" data-filter="news">News</div>
+          <div class="filter-chip" data-filter="research">Research</div>
+          <div class="filter-chip" data-filter="social">Social</div>
+          <div class="filter-chip" data-filter="comment">Comments</div>
+        </div>
+        <div id="feed-list">${feed}</div>
+      </div></div>
+      <div>
+        <div class="card">
+          <div class="card-title"><span>🧠</span>AI Synthesis Summary</div>
+          <div class="ai-output"><div class="ai-label">Key Narrative This Week</div>
+            <div class="ai-suggestion">The dominant story arc is the <strong>tension between AI capability leaps and governance readiness</strong>. Healthcare AI, regulatory frameworks, and audience appetite for practical content are converging into a high-signal window for authoritative, how-to style writing.</div>
+          </div>
+          <div class="ai-output" style="margin-top:10px"><div class="ai-label">Synthesized Blog Angles</div>
+            <div class="ai-suggestion">
+              <p>① <strong>"The Practical AI Doctor"</strong> — How clinicians are actually using AI tools today. <span class="badge badge-green" style="margin-left:4px">High Demand</span></p>
+              <p style="margin-top:8px">② <strong>"AI Regulation Decoded"</strong> — Plain-English breakdown of the Senate bill.</p>
+              <p style="margin-top:8px">③ <strong>"The RTO Backlash Productivity Myth"</strong> — Data-driven take on return-to-office claims.</p>
+            </div>
+          </div>
+          <div class="ai-output" style="margin-top:10px"><div class="ai-label">Source Diversity Score</div>
+            <div class="sent-breakdown" style="margin-top:4px">${div}</div>
+          </div>
+        </div>
+        <div class="card"><div class="card-title"><span>🔗</span>Connected Sources</div><div class="sources-grid">${srcs}</div></div>
+      </div>
+    </div>
+    <div class="page-footer">Made with IBM Bob</div>
+  </div>`;
+}
+
+function renderCuration() {
+  const steps = [
+    { num:1, text:"Hook: A real patient case where AI flagged cancer a radiologist missed",  sub:"200–300 words · emotional entry point" },
+    { num:2, text:"The Data: What the Stanford study actually says (and doesn't say)",        sub:"Cite arXiv paper, include accuracy benchmarks chart" },
+    { num:3, text:"How It Works: Plain-English explanation of diagnostic AI",                 sub:"No jargon — target general tech-literate audience" },
+    { num:4, text:"The Real-World Gaps: Ethics, liability, and patient trust",                sub:"Balance enthusiasm with real concerns — increases credibility" },
+    { num:5, text:"Action Takeaway: What readers can do or watch for",                        sub:"Ends with practical CTA — boosts bookmarks and shares" },
+  ].map(s=>`<div class="structure-step"><div class="step-num">${s.num}</div><div><div class="step-text">${s.text}</div><div class="step-sub">${s.sub}</div></div></div>`).join('');
+
+  const visuals = [
+    { icon:"📊", label:"Infographic: AI accuracy vs human benchmarks" },
+    { icon:"🗺️", label:"Map: Hospital AI adoption by region" },
+    { icon:"📷", label:"Photo: Doctor + tablet (editorial style)" },
+    { icon:"📉", label:"Chart: Diagnostic error rate trends 2019–2025" },
+    { icon:"🎬", label:"Embed: 90-sec explainer video on ML diagnosis" },
+    { icon:"💬", label:"Pull quote: Patient outcome stats" },
+  ].map(v=>`<div class="visual-card"><div class="visual-icon">${v.icon}</div><div class="visual-label">${v.label}</div></div>`).join('');
+
+  return `<div id="section-curation" class="section">
+    <div class="two-col" style="align-items:start">
+      <div>
+        <div class="card">
+          <div class="card-title"><span>✍️</span>Multimodal Input</div>
+          <div class="input-tabs">
+            <div class="input-tab active" data-tab="text">📝 Text</div>
+            <div class="input-tab" data-tab="image">🖼️ Image</div>
+            <div class="input-tab" data-tab="voice">🎙️ Voice</div>
+          </div>
+          <div id="tab-text" class="input-panel active">
+            <textarea class="input-field" rows="5">AI is changing how doctors diagnose diseases. I want to write something about this but not sure what angle to take or how detailed to go.</textarea>
+            <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-primary btn-sm" id="btn-refine">✦ Refine with AI</button>
+              <button class="btn btn-ghost btn-sm">Analyze Tone</button>
+              <button class="btn btn-ghost btn-sm">Extract Keywords</button>
+            </div>
+          </div>
+          <div id="tab-image" class="input-panel">
+            <div class="upload-zone">
+              <div style="font-size:28px;margin-bottom:8px">🖼️</div>
+              <div><strong>Drop image or screenshot here</strong></div>
+              <div style="margin-top:6px;font-size:12px">Supports: PNG, JPG, WebP · AI will extract text, analyze charts, or identify visual themes</div>
+              <button class="btn btn-ghost btn-sm" style="margin-top:12px">Browse Files</button>
+            </div>
+          </div>
+          <div id="tab-voice" class="input-panel">
+            <div class="voice-recorder">
+              <div class="record-btn" id="btn-record">🎙️</div>
+              <strong>Tap to record a voice note</strong>
+              <div style="font-size:12px;color:#8b949e">AI transcribes and structures your spoken idea into a blog outline</div>
+              <button class="btn btn-ghost btn-sm">Upload Audio File</button>
+            </div>
+          </div>
+        </div>
+        <div class="card"><div class="card-title"><span>🎨</span>Supporting Visual Suggestions</div><div class="visual-suggestions">${visuals}</div></div>
+      </div>
+      <div><div class="card">
+        <div class="card-title"><span>🤖</span>AI-Refined Output</div>
+        <div class="ai-output"><div class="ai-label">Suggested Title</div>
+          <div class="ai-suggestion">"When Algorithms Outdiagnose Doctors: A Practical Guide to AI in Healthcare (2025)"</div>
+        </div>
+        <div class="ai-output" style="margin-top:10px"><div class="ai-label">Recommended Tone</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
+            <span class="badge badge-blue">Authoritative</span>
+            <span class="badge badge-purple">Evidence-based</span>
+            <span class="badge badge-green">Accessible</span>
+            <span class="badge badge-amber">Slightly cautious</span>
+          </div>
+        </div>
+        <div class="ai-output" style="margin-top:10px"><div class="ai-label">Blog Structure</div>${steps}</div>
+        <div class="ai-output" style="margin-top:10px"><div class="ai-label">Estimated Read Time &amp; SEO</div>
+          <div style="display:flex;gap:14px;margin-top:4px;flex-wrap:wrap;font-size:13px">
+            <div><strong>Read time:</strong> 7–9 min</div>
+            <div><strong>Word count:</strong> 1,600–1,900</div>
+            <div><strong>SEO Score:</strong> <span class="badge badge-green">91/100</span></div>
+          </div>
+        </div>
+      </div></div>
+    </div>
+    <div class="page-footer">Made with IBM Bob</div>
+  </div>`;
+}
+
+function renderPredict() {
+  const cards = trendingTopics.map(t=>`<div class="trend-card">
+    <div style="display:flex;justify-content:space-between;align-items:start">
+      <div class="trend-topic">${t.topic}</div><span class="badge ${t.badgeCls}">${t.badge}</span>
+    </div>
+    <div class="trend-velocity">${t.velocity}</div>
+    <div class="trend-angle">Best angle: ${t.angle}</div>
+    <div class="sparkline">
+      <svg width="100%" height="36" viewBox="0 0 120 36" preserveAspectRatio="none">
+        <polyline points="${t.points}" fill="none" stroke="${t.stroke}" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </div>`).join('');
+
+  const schedRows = publishSchedule.map(r=>`<tr><td>${r.topic}</td><td>${r.day}</td><td>${r.time}</td><td>${r.platform}</td>
+    <td><span class="forecast-score ${r.cls||'score-med'}">${r.lift}</span></td></tr>`).join('');
+  const foreRows = forecastRows.map(r=>`<tr><td>${r.topic}</td><td>${r.reach}</td><td>${r.shares}</td>
+    <td><span class="forecast-score ${r.cls}">${r.score}</span></td></tr>`).join('');
+
+  return `<div id="section-predict" class="section">
+    <div class="card"><div class="card-title"><span>🔮</span>Predictive Trending Topics — Next 7 Days</div>
+      <div class="trend-grid">${cards}</div>
+    </div>
+    <div class="two-col" style="align-items:start">
+      <div class="card" style="margin-bottom:0"><div class="card-title"><span>📅</span>Optimal Publish Schedule</div>
+        <table class="data-table"><thead><tr><th>Topic</th><th>Best Day</th><th>Time</th><th>Platform</th><th>Lift</th></tr></thead><tbody>${schedRows}</tbody></table>
+      </div>
+      <div class="card" style="margin-bottom:0"><div class="card-title"><span>📊</span>Engagement Forecast by Topic</div>
+        <table class="data-table"><thead><tr><th>Topic</th><th>Est. Reach</th><th>Shares</th><th>Score</th></tr></thead><tbody>${foreRows}</tbody></table>
+      </div>
+    </div>
+    <div class="page-footer">Made with IBM Bob</div>
+  </div>`;
+}
+
+function renderTopics() {
+  const cards = topicSuggestions.map(t=>{
+    const tags = t.tags.map(tag=>`<span class="tag">${tag}</span>`).join('');
+    return `<div class="topic-card">
+      <div class="topic-rank">${t.rank}</div>
+      <div style="flex:1">
+        <div class="topic-title">${t.title}</div>
+        <div class="topic-why">${t.why}</div>
+        <div class="topic-tags">${tags}</div>
+        <div class="score-bar-wrap">
+          <div class="score-bar-label"><span>Potential Score</span><span>${t.score}/100</span></div>
+          <div class="score-bar-track"><div class="score-bar-fill" style="width:${t.score}%;background:${t.barColor}"></div></div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  return `<div id="section-topics" class="section">
+    <div class="two-col" style="align-items:start">
+      <div><div class="card"><div class="card-title"><span>💡</span>AI-Generated Topic Suggestions</div>${cards}</div></div>
+      <div>
+        <div class="card"><div class="card-title"><span>🧩</span>Topic Selection Criteria</div>
+          <div class="ai-output"><div class="ai-label">How Topics Are Scored</div>
+            <div class="ai-suggestion">Each topic is evaluated across 5 dimensions: <strong>Audience Demand</strong>, <strong>Source Freshness</strong>, <strong>Competitive Gap</strong>, <strong>Sentiment Alignment</strong>, and <strong>Virality Potential</strong>.</div>
+          </div>
+          <div style="margin-top:14px"><div class="card-title" style="font-size:13px;margin-bottom:8px">📌 Saved for Later</div>
+            <div style="font-size:13px;color:#57606a;line-height:1.9">
+              <div>• Mental Health ROI: What Companies Actually Lose</div>
+              <div>• Quantum Computing for Non-Physicists</div>
+              <div>• Why Your Newsletter Open Rate Is a Lie</div>
+              <div>• The Rise of AI-Ghostwritten Books</div>
+            </div>
+          </div>
+        </div>
+        <div class="card"><div class="card-title"><span>📐</span>Content Gap Analysis</div>
+          <div style="font-size:13px;color:#57606a;line-height:1.9">
+            <strong style="color:#1f2328">Underserved niches right now:</strong><br>
+            <span class="badge badge-amber">Gap</span> AI ethics for non-experts<br>
+            <span class="badge badge-amber">Gap</span> Freelancer + AI workflow guides<br>
+            <span class="badge badge-green">Opp</span> Long-form journalism on AI bias<br>
+            <span class="badge badge-green">Opp</span> Accessible climate data explainers
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="page-footer">Made with IBM Bob</div>
+  </div>`;
+}
+
+function renderHashtags() {
+  const tiers = hashtagTiers.map(tier=>{
+    const tags = tier.tags.map(t=>`<span class="hashtag" style="background:${tier.bg};color:${tier.fg}">${t}</span>`).join('');
+    return `<div style="margin-bottom:14px">
+      <div class="ai-label" style="color:${tier.labelColor};margin-bottom:8px">${tier.label}</div>
+      <div class="hashtag-cloud">${tags}</div>
+    </div>`;
+  }).join('');
+
+  const metaRows = hashtagMetrics.map(h=>`<tr>
+    <td><strong>${h.tag}</strong></td><td>${h.weekly}</td><td>${h.reach}</td>
+    <td><span class="badge ${h.compCls}">${h.comp}</span></td>
+  </tr>`).join('');
+
+  return `<div id="section-hashtags" class="section">
+    <div class="two-col" style="align-items:start">
+      <div><div class="card"><div class="card-title"><span>#</span>Smart Hashtag Recommendations</div>${tiers}</div></div>
+      <div>
+        <div class="card"><div class="card-title"><span>📊</span>Hashtag Performance Metrics</div>
+          <table class="data-table"><thead><tr><th>Hashtag</th><th>Weekly Posts</th><th>Avg Reach</th><th>Competition</th></tr></thead><tbody>${metaRows}</tbody></table>
+        </div>
+        <div class="card"><div class="card-title"><span>🎯</span>Recommended Combo Sets</div>
+          <div class="ai-output"><div class="ai-label">For "AI Healthcare" Post</div>
+            <div class="hashtag-cloud" style="margin-top:4px">
+              <span class="hashtag">#AIHealthcare</span>
+              <span class="hashtag">#MedTech</span>
+              <span class="hashtag" style="background:#dcfce7;color:#15803d">#GenAITools</span>
+              <span class="hashtag" style="background:#f0f2f5;color:#57606a">#ArtificialIntelligence</span>
+            </div>
+          </div>
+          <div class="ai-output" style="margin-top:10px"><div class="ai-label">For "AI Regulation" Post</div>
+            <div class="hashtag-cloud" style="margin-top:4px">
+              <span class="hashtag">#AIRegulation</span>
+              <span class="hashtag">#TechPolicy2025</span>
+              <span class="hashtag" style="background:#f0f2f5;color:#57606a">#TechTrends</span>
+              <span class="hashtag" style="background:#dcfce7;color:#15803d">#ContentCreators2025</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="page-footer">Made with IBM Bob</div>
+  </div>`;
+}
+
+// ── SHELL ─────────────────────────────────────────────────────────────────────
+function mount() {
+  document.getElementById('app').innerHTML = `
+    <div class="app-shell">
+      ${renderSidebar()}
+      <div class="main">
+        <div class="topbar">
+          <div>
+            <div class="page-title" id="topbar-title">Live Dashboard</div>
+            <div class="page-sub" id="topbar-sub">Real-time writing pulse · Updated just now</div>
+          </div>
+          <div class="topbar-right">
+            <span class="badge badge-green">● Live</span>
+            <span class="badge badge-blue">47 sources synced</span>
+            <button class="btn btn-primary btn-sm">+ New Draft</button>
+          </div>
+        </div>
+        <div class="content">
+          ${renderDashboard()}
+          ${renderSources()}
+          ${renderCuration()}
+          ${renderPredict()}
+          ${renderTopics()}
+          ${renderHashtags()}
+        </div>
+        <div id="chat-messages" class="chat-messages" style="display:none"></div>
+        <div class="ai-chat-strip">
+          <div class="ai-avatar">AI</div>
+          <input id="chat-input" class="chat-input" type="text" placeholder="Ask your AI writing agent anything… e.g. 'What should I write about this Friday?'">
+          <button id="chat-send" class="btn btn-primary btn-sm">Send</button>
+        </div>
+      </div>
+    </div>`;
+  bindAll();
+}
+
+// ── BINDINGS ─────────────────────────────────────────────────────────────────
+const pageMeta = {
+  dashboard: { title:"Live Dashboard",    sub:"Real-time writing pulse · Updated just now" },
+  sources:   { title:"Source Fusion",     sub:"Aggregating 47 live channels · Synthesized with AI" },
+  curation:  { title:"Content Curation",  sub:"Multimodal input · AI refinement · Structure builder" },
+  predict:   { title:"Trend Predictor",   sub:"Predictive engagement analysis · Next 7-day forecast" },
+  topics:    { title:"Topic Suggestions", sub:"AI-ranked blog ideas based on real-time signals" },
+  hashtags:  { title:"Hashtag Engine",    sub:"Smart hashtag recommendations by platform & momentum" },
+};
+
+let msgIdx = 0;
+function bindAll() {
+  // Sidebar navigation
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.addEventListener('click', () => {
+      const id = item.dataset.section;
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      item.classList.add('active');
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      const sec = document.getElementById('section-' + id);
+      if (sec) sec.classList.add('active');
+      const m = pageMeta[id];
+      if (m) {
+        document.getElementById('topbar-title').textContent = m.title;
+        document.getElementById('topbar-sub').textContent   = m.sub;
+      }
+    });
+  });
+
+  // Feed filter chips
+  document.querySelectorAll('.filter-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      const f = chip.dataset.filter;
+      document.querySelectorAll('.feed-item').forEach(item => {
+        item.style.display = (f === 'all' || item.dataset.type === f) ? '' : 'none';
+      });
+    });
+  });
+
+  // Curation input tabs
+  document.querySelectorAll('.input-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.input-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.input-panel').forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      const panel = document.getElementById('tab-' + tab.dataset.tab);
+      if (panel) panel.classList.add('active');
+    });
+  });
+
+  // Voice record toggle
+  const rec = document.getElementById('btn-record');
+  if (rec) rec.addEventListener('click', () => {
+    const on = rec.dataset.on === '1';
+    rec.dataset.on = on ? '0' : '1';
+    rec.style.background = on ? '#fee2e2' : '#fca5a5';
+  });
+
+  // Hashtag click ring
+  document.querySelectorAll('.hashtag').forEach(tag => {
+    tag.addEventListener('click', () => {
+      tag.style.outline = '2px solid #3b82d4';
+      setTimeout(() => { tag.style.outline = ''; }, 500);
+    });
+  });
+
+  // AI Chat
+  const input  = document.getElementById('chat-input');
+  const send   = document.getElementById('chat-send');
+  const msgs   = document.getElementById('chat-messages');
+  function addMsg(text, role) {
+    msgs.style.display = 'flex';
+    const d = document.createElement('div');
+    d.className = 'chat-msg ' + role;
+    d.innerHTML = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+    msgs.appendChild(d);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+  function handleSend() {
+    const v = input.value.trim();
+    if (!v) return;
+    addMsg(v, 'user');
+    input.value = '';
+    setTimeout(() => { addMsg(aiResponses[msgIdx++ % aiResponses.length], 'ai'); }, 600);
+  }
+  send.addEventListener('click', handleSend);
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') handleSend(); });
+}
+
+mount();
+</script>
+</body>
+</html>
